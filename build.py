@@ -217,16 +217,6 @@ def stack(groups: list[tuple[str, list[str]]]) -> str:
     return frame(w, h, "".join(out))
 
 
-# ---------- toggle button ----------
-def button(text: str) -> str:
-    w, h = 300, 44
-    body = (
-        f'<rect x="1" y="1" width="{w-2}" height="{h-2}" rx="8" fill="{C["r"]}" fill-opacity=".1" stroke="{C["r"]}" filter="url(#soft)"/>'
-        f'<text x="{w/2}" y="28" font-size="15" font-weight="800" text-anchor="middle" fill="{C["r"]}" filter="url(#glow)">{escape(text)}</text>'
-    )
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" font-family="{FONT}">{defs(w, h)}{body}</svg>\n"""
-
-
 from cases_data import CLIENT, PRODUCTS as CASE_PRODUCTS
 
 ACCENTS = [C["y"], C["c"], C["r"]]

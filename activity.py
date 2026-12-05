@@ -1,4 +1,4 @@
-"""Neon activity card: contribution stats + heatmap since account creation.
+"""Neon activity card: the same contribution calendar GitHub shows on the profile.
 
 Run: GITHUB_TOKEN=... python3 activity.py   (falls back to `gh auth token` locally)
 Writes assets/activity.svg. Exits non-zero on any API problem so CI never commits a broken card.
@@ -14,8 +14,7 @@ from xml.sax.saxutils import escape
 from build import C, CHAR, frame, write
 
 LOGIN = "MilevskyYakov"
-QUERY = """query($login:String!){user(login:$login){createdAt contributionsCollection{
-  totalCommitContributions totalPullRequestContributions totalIssueContributions restrictedContributionsCount
+QUERY = """query($login:String!){user(login:$login){contributionsCollection{
   contributionCalendar{totalContributions weeks{contributionDays{date contributionCount}}}}}}"""
 
 
@@ -63,67 +62,64 @@ def level(n: int, peaks: list[int]) -> int:
     return 1 + sum(n > p for p in peaks)
 
 
-def render(user: dict, today: date) -> str:
-    cc = user["contributionsCollection"]
-    start = date.fromisoformat(user["createdAt"][:10])
-    days = [
-        (date.fromisoformat(d["date"]), d["contributionCount"])
-        for w in cc["contributionCalendar"]["weeks"] for d in w["contributionDays"]
-        if start <= date.fromisoformat(d["date"]) <= today
-    ]
-    cur, longest = streaks(days, today)
-    total = cc["contributionCalendar"]["totalContributions"]
-    tiles = [
-        ("CONTRIBUTIONS", total, C["y"]),
-        ("PULL REQUESTS", cc["totalPullRequestContributions"], C["c"]),
-        ("ISSUES", cc["totalIssueContributions"], C["r"]),
-        ("COMMITS", cc["totalCommitContributions"], C["y"]),
-        ("STREAK · BEST", f"{cur} · {longest}d", C["c"]),
-    ]
-    w = 900
-    out, tw = [], (w - 60 - 4 * 12) / 5
+def tile_row(tiles: list[tuple[str, str, str]], w: int) -> list[str]:
+    out, tw = [], (w - 60 - (len(tiles) - 1) * 12) / len(tiles)
     for i, (label, val, col) in enumerate(tiles):
         x = 30 + i * (tw + 12)
         out.append(
             f'<rect x="{x:.0f}" y="26" width="{tw:.0f}" height="78" rx="8" fill="{col}" fill-opacity=".06" stroke="{col}" stroke-opacity=".7" filter="url(#soft)"/>'
-            f'<text x="{x+tw/2:.0f}" y="70" font-size="28" font-weight="800" text-anchor="middle" fill="{col}" filter="url(#glow)">{escape(str(val))}</text>'
+            f'<text x="{x+tw/2:.0f}" y="70" font-size="28" font-weight="800" text-anchor="middle" fill="{col}" filter="url(#glow)">{escape(val)}</text>'
             f'<text x="{x+tw/2:.0f}" y="92" font-size="10.5" text-anchor="middle" fill="{C["mut"]}">{label}</text>'
         )
+    return out
 
-    # heatmap: columns = weeks (Mon..Sun rows)
-    first = start - timedelta(days=start.weekday())
-    weeks = (today - first).days // 7 + 1
-    gap = 4
-    cell = min(22, int((w - 60 - 40) / weeks) - gap)
-    gw = weeks * (cell + gap) - gap
-    x0, y0 = (w - gw) / 2 + 14, 150
+
+def render(user: dict, today: date) -> str:
+    """Same calendar GitHub shows on the profile: last year, weeks Sun..Sat."""
+    cal = user["contributionsCollection"]["contributionCalendar"]
+    weeks = [[(date.fromisoformat(d["date"]), d["contributionCount"]) for d in w["contributionDays"]] for w in cal["weeks"]]
+    days = [d for wk in weeks for d in wk if d[0] <= today]
+    cur, longest = streaks(days, today)
+    active = sum(1 for _, n in days if n)
+    best = max((n for _, n in days), default=0)
+    w = 900
+    out = tile_row([
+        ("CONTRIBUTIONS", f"{cal['totalContributions']:,}", C["y"]),
+        ("ACTIVE DAYS", str(active), C["c"]),
+        ("BEST DAY", str(best), C["r"]),
+        ("CURRENT STREAK", f"{cur}d", C["y"]),
+        ("LONGEST STREAK", f"{longest}d", C["c"]),
+    ], w)
+
+    gap, x0, y0 = 3, 70, 150
+    cell = int((w - x0 - 30) / len(weeks)) - gap
     counts = sorted(n for _, n in days if n)
     peaks = [counts[int(len(counts) * q)] for q in (0.25, 0.5, 0.75)] if counts else [0, 0, 0]
     palette = ["#221d0b", C["y"] + "55", C["y"] + "aa", C["y"], C["c"]]
-    by_day = dict(days)
     month_seen = set()
-    for wi in range(weeks):
-        for di in range(7):
-            d = first + timedelta(days=wi * 7 + di)
+    for wi, wk in enumerate(weeks):
+        x = x0 + wi * (cell + gap)
+        for d, n in wk:
             if d > today:
                 continue
-            n = by_day.get(d, 0)
-            lv = level(n, peaks) if d >= start else 0
-            x, y = x0 + wi * (cell + gap), y0 + di * (cell + gap)
+            di = (d.weekday() + 1) % 7  # Sunday first, like GitHub
+            lv = level(n, peaks)
+            y = y0 + di * (cell + gap)
             glow = ' filter="url(#soft)"' if lv >= 3 else ""
-            out.append(f'<rect x="{x:.0f}" y="{y:.0f}" width="{cell}" height="{cell}" rx="3" fill="{palette[lv]}"{glow}/>')
-            if d.day <= 7 and di == 0 and (d.year, d.month) not in month_seen:
-                month_seen.add((d.year, d.month))
-                out.append(f'<text x="{x:.0f}" y="{y0-10}" font-size="11" fill="{C["mut"]}">{d.strftime("%b").upper()}</text>')
-    for di, lbl in ((0, "MON"), (2, "WED"), (4, "FRI")):
-        out.append(f'<text x="{x0-38:.0f}" y="{y0 + di*(cell+gap) + cell*0.75:.0f}" font-size="10" fill="{C["mut"]}">{lbl}</text>')
-    h = y0 + 7 * (cell + gap) + 34
+            out.append(f'<rect x="{x}" y="{y}" width="{cell}" height="{cell}" rx="2" fill="{palette[lv]}"{glow}/>')
+        first = wk[0][0]
+        if first.day <= 7 and (first.year, first.month) not in month_seen and wi < len(weeks) - 2:
+            month_seen.add((first.year, first.month))
+            out.append(f'<text x="{x}" y="{y0-10}" font-size="11" fill="{C["mut"]}">{first.strftime("%b").upper()}</text>')
+    for di, lbl in ((1, "MON"), (3, "WED"), (5, "FRI")):
+        out.append(f'<text x="30" y="{y0 + di*(cell+gap) + cell*0.85:.0f}" font-size="10" fill="{C["mut"]}">{lbl}</text>')
+    h = y0 + 7 * (cell + gap) + 40
     legend_x = w - 30 - 5 * 16 - 34
     out.append(f'<text x="{legend_x-44}" y="{h-18}" font-size="10" fill="{C["mut"]}">less</text>')
     for i, col in enumerate(palette):
         out.append(f'<rect x="{legend_x + i*16}" y="{h-28}" width="12" height="12" rx="2" fill="{col}"/>')
     out.append(f'<text x="{legend_x + 5*16 + 4}" y="{h-18}" font-size="10" fill="{C["mut"]}">more</text>')
-    out.append(f'<text x="30" y="{h-18}" font-size="10" fill="{C["mut"]}">// since {start:%b %Y} · updated {today.isoformat()}</text>')
+    out.append(f'<text x="30" y="{h-18}" font-size="10" fill="{C["mut"]}">// last 12 months · public + private · updated {today.isoformat()}</text>')
     return frame(w, int(h), "".join(out))
 
 
