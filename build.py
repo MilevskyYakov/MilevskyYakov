@@ -283,7 +283,6 @@ def main() -> None:
     write("sec-products-ru.svg", section("ПРОДУКТЫ И ИНСТРУМЕНТЫ"))
     write("sec-stack.svg", section("STACK"))
     write("sec-stats.svg", section("ACTIVITY"))
-    write("btn-ru.svg", button("[ RU ] Читать по-русски ▾"))
     write("stack.svg", stack([
         ("languages & runtime", ["Python", "TypeScript", "Node.js", "Tauri", "PostgreSQL", "Docker"]),
         ("ai workflow", ["Claude Code", "Codex", "Hermes", "MCP", "RAG", "Playwright"]),

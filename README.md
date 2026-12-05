@@ -9,7 +9,7 @@
 </div>
 
 <details>
-<summary><img src="assets/btn-ru.svg" height="44" alt="Читать по-русски"/></summary>
+<summary><kbd>🇷🇺 Читать по-русски ▾</kbd></summary>
 
 <br/>
 
