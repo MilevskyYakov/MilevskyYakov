@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="200" viewBox="0 0 440 200" font-family="'JetBrains Mono','Fira Code',ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<defs>
+  <filter id="glow" x="-20%" y="-50%" width="140%" height="200%">
+    <feGaussianBlur stdDeviation="3" result="b1"/><feGaussianBlur stdDeviation="8" result="b2"/>
+    <feMerge><feMergeNode in="b2"/><feMergeNode in="b1"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="soft" x="-10%" y="-10%" width="120%" height="120%">
+    <feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+    <path d="M24 0H0V24" fill="none" stroke="#fcee0a" stroke-opacity=".07"/>
+  </pattern>
+  <pattern id="scan" width="4" height="3" patternUnits="userSpaceOnUse">
+    <rect width="4" height="1" y="2" fill="#000" fill-opacity=".28"/>
+  </pattern>
+  <radialGradient id="g1" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(0 0) scale(308.0 240.0)">
+    <stop stop-color="#fcee0a" stop-opacity=".16"/><stop offset="1" stop-color="#fcee0a" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="g2" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(440 200) scale(264.0 220.00000000000003)">
+    <stop stop-color="#00f0ff" stop-opacity=".14"/><stop offset="1" stop-color="#00f0ff" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="bar" x1="0" x2="1"><stop stop-color="#fcee0a"/><stop offset=".5" stop-color="#00f0ff"/><stop offset="1" stop-color="#ff003c"/></linearGradient>
+</defs>
+<rect width="440" height="200" rx="14" fill="#0d0b03"/>
+<rect width="440" height="200" rx="14" fill="url(#grid)"/>
+<rect width="440" height="200" rx="14" fill="url(#g1)"/>
+<rect width="440" height="200" rx="14" fill="url(#g2)"/>
+<rect x="24" y="24" width="4" height="30" fill="#00f0ff" filter="url(#glow)"/><text x="40" y="48" font-size="24" font-weight="800" fill="#00f0ff" filter="url(#glow)">Mnema</text><rect x="345" y="28" width="71" height="22" rx="4" fill="none" stroke="#00f0ff" filter="url(#soft)"/><text x="381" y="43" font-size="11" font-weight="700" text-anchor="middle" fill="#00f0ff">RELEASED</text><text x="24" y="84" font-size="13" fill="#fff9d6">Local-first macOS transcription: speech</text><text x="24" y="104" font-size="13" fill="#fff9d6">recognition, speaker diarization, summaries</text><text x="24" y="124" font-size="13" fill="#fff9d6">and exports. Signed Tauri updates.</text><text x="24" y="160" font-size="12" fill="#00f0ff">Python · Tauri · ASR</text><text x="24" y="182" font-size="12" fill="#a39a5c">↗ github.com/MilevskyYakov/Mnema</text>
+<rect width="440" height="200" rx="14" fill="url(#scan)"/>
+<rect x=".5" y=".5" width="439" height="199" rx="13.5" fill="none" stroke="#00f0ff" stroke-opacity=".55" filter="url(#soft)"/>
+</svg>

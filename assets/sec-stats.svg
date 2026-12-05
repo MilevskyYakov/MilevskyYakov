@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="56" viewBox="0 0 900 56" font-family="'JetBrains Mono','Fira Code',ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace"><defs>
+  <filter id="glow" x="-20%" y="-50%" width="140%" height="200%">
+    <feGaussianBlur stdDeviation="3" result="b1"/><feGaussianBlur stdDeviation="8" result="b2"/>
+    <feMerge><feMergeNode in="b2"/><feMergeNode in="b1"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="soft" x="-10%" y="-10%" width="120%" height="120%">
+    <feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+    <path d="M24 0H0V24" fill="none" stroke="#fcee0a" stroke-opacity=".07"/>
+  </pattern>
+  <pattern id="scan" width="4" height="3" patternUnits="userSpaceOnUse">
+    <rect width="4" height="1" y="2" fill="#000" fill-opacity=".28"/>
+  </pattern>
+  <radialGradient id="g1" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(0 0) scale(630.0 67.2)">
+    <stop stop-color="#fcee0a" stop-opacity=".16"/><stop offset="1" stop-color="#fcee0a" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="g2" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(900 56) scale(540.0 61.60000000000001)">
+    <stop stop-color="#00f0ff" stop-opacity=".14"/><stop offset="1" stop-color="#00f0ff" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="bar" x1="0" x2="1"><stop stop-color="#fcee0a"/><stop offset=".5" stop-color="#00f0ff"/><stop offset="1" stop-color="#ff003c"/></linearGradient>
+</defs><text x="20" y="36" font-size="20" font-weight="800" fill="#fcee0a" filter="url(#glow)"><tspan fill="#00f0ff">&gt;_ </tspan>ACTIVITY</text><rect x="176" y="28" width="704" height="2" fill="url(#bar)" opacity=".8" filter="url(#soft)"/></svg>
